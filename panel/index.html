@@ -664,7 +664,7 @@ function reportPage(r) {
   for (var k = 0; recs.length < 3 && k < KEEP.length; k++) recs.push(KEEP[k]);
   var legend = LV.map(function (l) { return '<span>' + starsHTML(l) + ' ' + l.en + '</span>'; }).join('');
   return '<div class="rp" lang="en"><img class="wm" src="' + LOGO + '" alt="">' +
-    '<div class="hd"><div class="lg"><img src="' + LOGO + '" alt="Özel PEV Okulları"></div><div class="ht"><div class="kk">2ND GRADE · ENGLISH &amp; GERMAN</div><h1>Language Report Card · 1st Term</h1><div class="sb">Özel PEV Okulları · 2nd Grade · 2026–2027</div></div></div>' +
+    '<div class="hd"><div class="lg"><img src="' + LOGO + '" alt="Özel PEV Okulları"></div><div class="ht"><div class="kk">2ND GRADE · ENGLISH &amp; GERMAN</div><h1>Foreign Languages Report Card</h1><div class="sb">Özel PEV Okulları · 2nd Grade · 2026–2027 · 1st Term</div></div></div>' +
     '<div class="band"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>' +
     '<div class="body">' +
     '<div class="info"><div class="bx st"><span>Student</span><b>' + esc(String(r.name).toLocaleUpperCase('tr')) + '</b></div><div class="bx"><span>Class</span><b>' + esc(classSlash(m.cls || r.cls)) + '</b></div><div class="bx"><span>Date</span><b>' + CARD_DATE + '</b></div></div>' +
@@ -672,8 +672,8 @@ function reportPage(r) {
     '<div class="ob de"><div class="ot"><span class="flag"><i></i><i></i><i></i></span><b>Overall · Deutsch</b></div><div class="os">' + starsHTML(deLv) + lvPill(deLv) + '</div></div></div>' +
     '<div class="lgd">' + legend + '</div>' +
     '<table class="cards"><thead><tr><th>I can …</th><th class="rt">Rating</th><th class="lvl">Level</th></tr></thead><tbody>' +
-    '<tr class="sec en"><td colspan="2"><span class="tag">EN</span> English' + (spDone ? '' : ' <small>· Speaking to be added</small>') + '</td><td class="lvl">' + lvPill(enLv) + '</td></tr>' + en.map(row).join('') +
-    '<tr class="sec de"><td colspan="2"><span class="flag"><i></i><i></i><i></i></span> Deutsch <small>· German Time</small></td><td class="lvl">' + lvPill(deLv) + '</td></tr>' + de.map(row).join('') +
+    '<tr class="sec en"><td colspan="3"><div class="sh"><span class="tag">EN</span><span>English' + (spDone ? '' : ' <small>· Speaking to be added</small>') + '</span></div></td></tr>' + en.map(row).join('') +
+    '<tr class="sec de"><td colspan="3"><div class="sh"><span class="flag"><i></i><i></i><i></i></span><span>Deutsch</span></div></td></tr>' + de.map(row).join('') +
     '</tbody></table>' +
     '<div class="recs"><div class="rh">Recommendations</div><ul>' + recs.map(function (x) { return '<li><i>★</i>' + esc(x) + '</li>'; }).join('') + '</ul></div>' +
     '<div class="sign"><div><div class="ln"></div><b>' + esc(CARD_PRINCIPAL[0]) + '</b><span>' + esc(CARD_PRINCIPAL[1]) + '</span></div></div>' +
@@ -696,7 +696,7 @@ var REPORT_CSS = '.rp{position:relative;width:794px;height:1123px;background:#FD
   '.rp .pill{font-family:"Source Sans 3","Source Sans Pro",sans-serif;display:inline-block;font-size:11.5px;font-weight:700;border-radius:99px;padding:3px 11px;white-space:nowrap}' +
   '.rp .lgd{display:flex;justify-content:space-between;margin:9px 2px 2px;font-size:11.5px;font-weight:600;color:#55607A}.rp .lgd .stars{font-size:11px;margin-right:3px}' +
   '.rp table.cards{width:100%;border-collapse:collapse;margin-top:4px}.rp .cards th{font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#6B6F7B;text-align:left;padding:4px 10px 4px}.rp .cards th.rt,.rp .cards td.rt{text-align:center;width:96px}.rp .cards th.lvl,.rp .cards td.lvl{width:150px}' +
-  '.rp .cards td{padding:5px 10px;border-bottom:1px solid #E7E1D4;font-size:13.4px;line-height:1.32;vertical-align:middle}.rp .cards td.can{color:#1E2B4A}.rp .cards td.can .en{color:#5A6478}.rp .cards td.lvl{font-size:12.8px}' +
+  '.rp .cards th.lvl,.rp .cards td.lvl{display:table-cell}.rp .sh{display:flex;align-items:center;gap:8px;line-height:1.2}.rp .sh .tag,.rp .sh .flag{flex:none;vertical-align:baseline}.rp .cards td{padding:5px 10px;border-bottom:1px solid #E7E1D4;font-size:13.4px;line-height:1.32;vertical-align:middle}.rp .cards td.can{color:#1E2B4A}.rp .cards td.can .en{color:#5A6478}.rp .cards td.lvl{font-size:12.8px}' +
   '.rp .cards tr.sec td{border-bottom:0;padding:6px 10px;font-family:"Source Serif 4",Georgia,serif;font-weight:600;font-size:17px;background:#EEF1F8;border-left:4px solid #1E2B4A}.rp .cards tr.sec td.lvl{border-left:0}.rp .cards tr.sec.de td{background:#FFF5DA;border-left-color:#C9A227}.rp .cards tr.sec.de td.lvl{border-left:0}.rp .cards tr.sec small{font-family:"Source Sans 3",sans-serif;font-weight:600;font-size:11.5px;color:#6B6F7B}' +
   '.rp .recs{margin-top:12px;border:1.5px solid #E6B54A;background:#FFFBF0;border-radius:14px;padding:9px 16px 10px}.rp .rh{font-size:10.5px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#6B6F7B}' +
   '.rp .recs ul{list-style:none;margin:4px 0 0;padding:0}.rp .recs li{position:relative;padding-left:20px;font-size:13.2px;line-height:1.4;margin:2px 0}.rp .recs li i{position:absolute;left:0;top:0;font-style:normal;color:#E2A81A}' +
