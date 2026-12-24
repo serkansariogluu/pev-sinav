@@ -1,5 +1,5 @@
 /* Foreign Languages Exam — keeps a copy of the page so a reload works even without internet. Network first. */
-var CACHE = 'pev-exam-v1';
+var CACHE = 'pev-exam-v2';
 self.addEventListener('install', function (e) { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(['./']); }).catch(function () {})); });
 self.addEventListener('activate', function (e) { e.waitUntil(self.clients.claim()); });
 self.addEventListener('fetch', function (e) {
