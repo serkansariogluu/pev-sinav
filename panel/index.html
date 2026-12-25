@@ -30,6 +30,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:4px solid var(-
 .lv-note{margin:4px 0 16px;color:var(--muted);font-size:16px;line-height:1.45}
 .lv-grid{display:grid;gap:16px}
 .lvc{background:#fff;border:2px solid var(--line);border-radius:20px;padding:18px 20px;display:flex;flex-direction:column;gap:12px}
+.lvc.test{border-style:dashed;background:#FFFBEF}.lvc .tst{border-top:2px dashed var(--line);padding-top:12px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}.lvc .tst p{margin:0;font-size:15px;color:var(--muted)}.lvc .tstb{display:flex;flex-wrap:wrap;gap:10px}.lvc .tst canvas{border:2px solid var(--line);border-radius:14px}
 .lvc.on{border-color:#2E8B57;box-shadow:0 0 0 4px rgba(46,139,87,.12)}
 .lvc .h{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .lvc h3{margin:0;font-family:var(--display);font-size:26px;font-weight:700}
@@ -264,7 +265,7 @@ function U() { for (var i = 0; i < DATA.units.length; i++) if (DATA.units[i].id 
 
 function esc(s) { return String(s === null || s === undefined ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 function num(x) { return x === null || x === undefined || x === '' ? '' : String(Math.round(x * 10) / 10).replace('.', ','); }
-function trSort(a, b) { return a.localeCompare(b, 'tr', { sensitivity: 'base' }); }
+function trSort(a, b) { return a.localeCompare(b, 'tr', { sensitivity: 'base', numeric: true }); }
 
 /* the submission that represents the student: last complete one, else the last one */
 function main(subs) {
@@ -272,6 +273,25 @@ function main(subs) {
   return subs.length ? subs[subs.length - 1] : null;
 }
 function statusOf(subs) { var m = main(subs); return !m ? 'none' : (m.done ? 'done' : 'part'); }
+/* practice class TEST: shown as "Deneme", opened only with the practice link */
+function isTest(c) { return !!DATA.testCls && c === DATA.testCls; }
+function clsName(c) { return isTest(c) ? 'Deneme' : c; }
+function testLink() { var b = DATA.panelUrl || ''; return /\/panel\/?$/.test(b) ? b.replace(/panel\/?$/, '') + '?deneme=1' : ''; }
+function drawQR(cv, text) {
+  if (!window.qrcode || !cv) return;
+  var q = qrcode(0, 'M'); q.addData(text); q.make();
+  var n = q.getModuleCount(), quiet = 3, size = cv.width, cell = Math.floor(size / (n + quiet * 2)), off = Math.floor((size - cell * n) / 2);
+  var g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, size, size); g.fillStyle = '#1E2B4A';
+  for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) if (q.isDark(r, c)) g.fillRect(off + c * cell, off + r * cell, cell, cell);
+}
+function testTools() {
+  var l = testLink(); if (!l) return '';
+  return '<div class="tst"><p>Yalnızca <b>deneme linkinden</b> giren tabletler burada görünür. Gerçek sınıflar etkilenmez. Her tablette başka bir ad seçin (Test 1 – Test 10).</p>' +
+    '<div class="tstb"><button class="ghost" data-act="tstCopy">Deneme linkini kopyala</button><button class="ghost" data-act="tstQR">' + (S.tqr ? 'QR’ı gizle' : 'Deneme QR’ını göster') + '</button></div>' +
+    (S.tqr ? '<canvas id="tstqr" width="264" height="264" role="img" aria-label="Deneme sınavı QR kodu"></canvas>' : '') + '</div>';
+}
+/* class results for Excel / CSV: the practice class never mixes with the real ones */
+function outClasses() { var v = views()[S.tab], t = v && v.kind === 'class' && isTest(v.c.cls); return U().classes.filter(function (c) { return isTest(c.cls) === !!t; }); }
 function views() {
   var v = U().classes.map(function (c) { return { kind: 'class', c: c }; });
   if (U().exam) v.unshift({ kind: 'live' });
@@ -295,7 +315,7 @@ function render() {
   if (S.tab >= V.length) S.tab = 0;
   var cur = V[S.tab];
   var tabs = V.length > 1 ? '<div class="tabs" role="tablist">' + V.map(function (v, i) {
-    var label = v.kind === 'live' ? '▶ Sınav kontrol' : v.kind === 'qr' ? 'QR kodları' : esc(v.c.cls) + (v.c.students.length ? '<span class="n">' + stats(v.c).done + '/' + v.c.students.length + '</span>' : '');
+    var label = v.kind === 'live' ? '▶ Sınav kontrol' : v.kind === 'qr' ? 'QR kodları' : esc(clsName(v.c.cls)) + (v.c.students.length ? '<span class="n">' + stats(v.c).done + '/' + v.c.students.length + '</span>' : '');
     return '<button class="tab" role="tab" aria-selected="' + (i === S.tab) + '" data-tab="' + i + '">' + label + '</button>';
   }).join('') + '</div>' : '<div style="height:18px"></div>';
   var units = DATA.units.length > 1 ? '<div class="units" role="group" aria-label="Ünite">' + DATA.units.map(function (u) {
@@ -308,6 +328,7 @@ function render() {
   liveTick(!!U().exam);
   document.getElementById('app').innerHTML = head + '<main class="wrap">' + body + '</main>' + (S.toast ? '<div class="toast" role="status">' + esc(S.toast) + '</div>' : '') + (S.rep ? '<div class="repbusy" role="status"><div>' + esc(S.rep) + '</div></div>' : '');
   if (cur.kind === 'qr') drawQRs();
+  if (document.getElementById('tstqr')) drawQR(document.getElementById('tstqr'), testLink());
 }
 
 function vClass(c) {
@@ -430,7 +451,7 @@ function excelRows(c) {
 }
 function csvAll() {
   var u = U(), rows = [];
-  u.classes.forEach(function (c, k) {
+  outClasses().forEach(function (c, k) {
     var r = excelRows(c);
     r.forEach(function (line, i) { if (i === 0 && k > 0) return; rows.push((i === 0 ? ['Sınıf'] : [c.cls]).concat(line)); });
   });
@@ -448,13 +469,13 @@ function excel() {
   p.then(function () {
     var wb = XLSX.utils.book_new();
     var u = U();
-    u.classes.forEach(function (c) {
+    outClasses().forEach(function (c) {
       var ws = XLSX.utils.aoa_to_sheet(excelRows(c));
       ws['!cols'] = [{ wch: 22 }, { wch: 14 }, { wch: 11 }, { wch: 10 }, { wch: 17 }, { wch: 24 }, { wch: 9 }].concat(u.parts.map(function () { return { wch: 13 }; })).concat(u.speak ? [{ wch: 10 }] : []).concat([{ wch: 70 }]);
       ws['!autofilter'] = { ref: ws['!ref'] };
       XLSX.utils.book_append_sheet(wb, ws, c.cls.replace(/[\\\/?*\[\]:]/g, '-').slice(0, 31));
     });
-    var name = u.file + '_Sonuclar_' + u.classes.map(function (c) { return c.cls; }).filter(function (x) { return x !== 'Diğer'; }).join('_') + '.xlsx';
+    var name = u.file + '_Sonuclar_' + outClasses().map(function (c) { return c.cls; }).filter(function (x) { return x !== 'Diğer'; }).join('_') + '.xlsx';
     XLSX.writeFile(wb, name);
     S.xlBusy = false; S.xlFailed = false; toast('Excel dosyası indirildi');
   }).catch(function () { S.xlBusy = false; S.xlFailed = true; toast('Excel hazırlanamadı. CSV bağlantısını deneyin.'); });
@@ -811,7 +832,7 @@ function drawAlerts() {
   var el = document.getElementById('lva'); if (!el) { el = document.createElement('div'); el.id = 'lva'; el.setAttribute('role', 'alert'); document.body.appendChild(el); }
   el.innerHTML = ALERTS.map(function (a) {
     var out = a.sec === null || a.sec === undefined;
-    return '<div class="al' + (out ? (a.kind === 'f' ? ' fs' : '') : ' back') + '"><div><b>' + (out ? '⚠️ ' : '↩ ') + esc(a.name) + ' · ' + esc(a.cls) + '</b><span>' + hhmm(a.at) + ' · ' + (a.kind === 'f' ? 'tam sayfadan çıktı' : 'sınav sayfasından çıktı') + (out ? '' : ', ' + a.sec + ' sn sonra döndü') + (a.n > 1 ? ' (' + a.n + '. kez)' : '') + '</span></div><button data-act="alertOk" data-id="' + esc(a.id) + '">Gördüm</button></div>';
+    return '<div class="al' + (out ? (a.kind === 'f' ? ' fs' : '') : ' back') + '"><div><b>' + (out ? '⚠️ ' : '↩ ') + esc(a.name) + ' · ' + esc(clsName(a.cls)) + '</b><span>' + hhmm(a.at) + ' · ' + (a.kind === 'f' ? 'tam sayfadan çıktı' : 'sınav sayfasından çıktı') + (out ? '' : ', ' + a.sec + ' sn sonra döndü') + (a.n > 1 ? ' (' + a.n + '. kez)' : '') + '</span></div><button data-act="alertOk" data-id="' + esc(a.id) + '">Gördüm</button></div>';
   }).join('');
 }
 function hhmm(ms) { var d = new Date(ms); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
@@ -829,16 +850,16 @@ function vLive() {
       ? '<span class="started" role="status"><i></i>SINAV BAŞLADI · ' + hhmm(c.started) + '</span><span class="left' + (left <= 0 ? ' over' : '') + '">' + (left > 0 ? '⏱ Kalan ' + left + ' dk' : '⏱ Ders süresi doldu') + '</span>' +
         (ask ? '<button class="ghost" data-act="liveReset" data-cls="' + esc(c.cls) + '">Evet, oturumu kapat</button><button class="ghost" data-act="liveNo">Vazgeç</button>'
              : '<button class="ghost" data-act="liveAsk" data-cls="' + esc(c.cls) + '">↺ Oturumu kapat</button>')
-      : '<button class="go" data-act="liveStart" data-cls="' + esc(c.cls) + '"' + (act ? ' disabled' : '') + '>' + (act ? 'Başlatılıyor…' : '▶ ' + esc(c.cls) + ' sınavını başlat') + '</button>' +
+      : '<button class="go" data-act="liveStart" data-cls="' + esc(c.cls) + '"' + (act ? ' disabled' : '') + '>' + (act ? 'Başlatılıyor…' : '▶ ' + esc(clsName(c.cls)) + ' sınavını başlat') + '</button>' +
         (c.ready.length ? '<button class="ghost" data-act="livePick" data-cls="' + esc(c.cls) + '">' + (pick ? 'Vazgeç' : '👤 Tek öğrenci başlat') + '</button>' : '<span class="tip">Henüz hazır öğrenci yok.</span>');
     var awm = function (x) { var e = x.away && x.away.ev.length ? x.away : null; return e ? '<em title="' + e.ev.map(function (v) { return hhmm(v[0]) + (v[2] === null ? '' : ' (' + v[2] + ' sn)'); }).join(', ') + '">' + (e.out ? '⚠ DIŞARIDA' : '⚠ ' + e.ev.length) + '</em>' : ''; };
-    return '<section class="lvc' + (on ? ' on' : '') + '"><div class="h"><h3>' + esc(c.cls) + '</h3><span class="chip">' + (on ? 'Sınav sürüyor' : 'Başlamadı') + '</span></div>' +
+    return '<section class="lvc' + (on ? ' on' : '') + (isTest(c.cls) ? ' test' : '') + '"><div class="h"><h3>' + esc(isTest(c.cls) ? 'Deneme sınıfı' : c.cls) + '</h3><span class="chip">' + (on ? 'Sınav sürüyor' : 'Başlamadı') + '</span></div>' +
       '<div class="cnt"><div class="r"><b>' + c.ready.length + '</b><span>Hazır, bekliyor</span></div><div class="g"><b>' + c.running.length + '</b><span>Sınavda</span></div><div><b>' + c.done.length + '</b><span>Bitirdi</span></div>' + (uc ? '<div><b>' + uc.students.length + '</b><span>Sınıf mevcudu</span></div>' : '') + '</div>' +
       (c.ready.length ? '<h4>' + (pick && !on ? 'Yalnızca hangi öğrenci başlasın?' : 'Hazır') + '</h4>' : '') + chips(c.ready, '', function (x) { if (pick && !on && !x.solo) return '<button data-act="liveOne" data-cls="' + esc(c.cls) + '" data-who="' + esc(x.name) + '">▶ ' + esc(x.name) + '</button>'; if (x.solo) return '<span class="solo">' + esc(x.name) + ' · başlatıldı</span>'; return '<span' + (x.age > 110 ? ' class="old" title="Son ' + Math.round(x.age / 60) + ' dk sinyal yok"' : '') + '>' + esc(x.name) + '</span>'; }) +
       (c.running.length ? '<h4>Sınavda (cevaplanan)</h4>' : '') + chips(c.running, 'run', function (x) { return '<span' + (x.away && x.away.out ? ' class="out"' : x.away && x.away.ev.length ? ' class="aw"' : '') + '>' + esc(x.name) + '<i>' + esc(x.progress) + '</i>' + awm(x) + '</span>'; }) +
       (c.done.length ? '<h4>Bitirdi</h4>' : '') + chips(c.done, 'done', function (x) { return '<span>✓ ' + esc(x.name) + awm(x) + '</span>'; }) +
       (miss.length && miss.length < (uc ? uc.students.length : 0) + 1 ? '<h4>Henüz giriş yapmadı</h4>' + chips(miss, 'miss', function (n) { return '<span>' + esc(n) + '</span>'; }) : '') +
-      '<div class="acts">' + btn + '</div></section>';
+      '<div class="acts">' + btn + '</div>' + (isTest(c.cls) ? testTools() : '') + '</section>';
   }).join('');
   return head + (LIVE.err ? '<div class="lv-err">Bağlantı sorunu: ' + esc(LIVE.err) + ' — liste ' + hhmm(d.now) + ' itibarıyla.</div>' : '<span class="lv-live"><i></i>Canlı · 5 saniyede bir güncellenir</span>') + '<div class="lv-grid" style="margin-top:12px">' + cards + '</div>';
 }
@@ -883,6 +904,8 @@ document.addEventListener('click', function (e) {
   else if (el.dataset.act === 'useSug') { var rr = REG[el.dataset.k], ee = S.edit[el.dataset.k]; if (rr && ee) { ee.q = String(rr.m.ex.spSugQ).replace(/\s/g, '').split(/[|,]/).join('|'); if (!ee.spn && rr.m.ex.spSugNote) ee.spn = rr.m.ex.spSugNote; render(); } }
   else if (el.dataset.act === 'report') reportOne(el.dataset.k);
   else if (el.dataset.act === 'reports') reportClass();
+  else if (el.dataset.act === 'tstQR') { S.tqr = !S.tqr; if (S.tqr && !window.qrcode) loadScript('lib/qrcode.min.js').then(render, function () { S.tqr = false; toast('QR kodu yüklenemedi. Linki kopyalayın.'); }); render(); }
+  else if (el.dataset.act === 'tstCopy') { var tl = testLink(), okc = function () { toast('Deneme linki kopyalandı'); }; if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(tl).then(okc, function () { window.prompt('Linki kopyalayın:', tl); }); else window.prompt('Linki kopyalayın:', tl); }
   else if (el.dataset.act === 'liveAsk') { LIVE.ask = el.dataset.cls; render(); }
   else if (el.dataset.act === 'liveNo') { LIVE.ask = ''; render(); }
   else if (el.dataset.act === 'livePick') { LIVE.pick = LIVE.pick === el.dataset.cls ? '' : el.dataset.cls; render(); }
