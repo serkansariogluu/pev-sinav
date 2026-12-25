@@ -181,6 +181,8 @@ button{touch-action:manipulation}
 .s13 .tt{display:flex;flex-direction:column;align-items:center;gap:1cqw;font-family:var(--emoji);font-size:9cqw;line-height:1}.s13 .tt b{font-family:var(--display);font-size:2.6cqw;background:#fff;border:.45cqw solid var(--line);border-radius:99px;padding:.8cqw 2.4cqw;color:var(--muted);transition:all .3s}.s13 .tt.al b{background:var(--red);border-color:var(--red-d);color:#fff;transform:scale(1.1)}
 .s13 .st{opacity:0;transition:opacity .4s;background:#E3F1E8;color:var(--ok);border-radius:99px;padding:1.2cqw 3.6cqw;font-family:var(--display);font-weight:700;font-size:3.2cqw}.s13 .st.show{opacity:1}
 
+/* practice link */
+.testbar{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;background:#FFF1CC;border:3px solid var(--gold);border-radius:16px;padding:10px 16px;font-size:17px}.testbar b{font-family:var(--display);font-size:19px}
 /* microphone check */
 .micbig{position:relative;width:clamp(90px,15vh,124px);height:clamp(90px,15vh,124px);border-radius:50%;background:var(--sun);display:flex;align-items:center;justify-content:center;font-size:clamp(46px,8vh,64px);font-family:var(--emoji);transition:background .2s}
 .micbig.on{background:#FFE1D6}.micbig.ok{background:#DDF3E6}
@@ -436,14 +438,20 @@ var LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALMAAADcCAYAAAA7tpB8AA
 var REC_MAX = 30;
 var UNIT = 'g1';
 var APPS_URL = 'https://script.google.com/macros/s/AKfycbzgQi2eYpm54sFx8AtgM6v2lwlZZejth1znTV233ZF04I4jkYvqk6Qcfkvt6bhhtCgn5A/exec';
-var CLASSES = ['2-A', '2-B', '2-C', '2-D'];
-var KEY = 'nik2-g1-exam-v2';
+/* practice link (…/pev-sinav/?deneme=1): only the class TEST with Test 1 – Test 10; its answers are kept apart from the real exam */
+var TESTMODE = /[?&]deneme=1(&|$)/.test(location.search);
+var CLASSES = TESTMODE ? ['TEST'] : ['2-A', '2-B', '2-C', '2-D'], CLS0 = TESTMODE ? 'TEST' : '';
+var KEY = 'nik2-g1-exam-v2' + (TESTMODE ? '-test' : '');
 var FALLBACK_ROSTERS = null;
-var ROSTERS = FALLBACK_ROSTERS, ROSTER_ERR = '', PICK = { cls: '', k: -1, manual: false };
+function baseRosters() { if (!TESTMODE) return FALLBACK_ROSTERS; var t = []; for (var i = 1; i <= 10; i++) t.push(['Test', String(i)]); return { TEST: t }; }
+var ROSTERS = baseRosters(), ROSTER_ERR = '', PICK = { cls: CLS0, k: -1, manual: false };
 function loadRosters() {
   ROSTER_ERR = '';
-  Promise.race([fetch(APPS_URL + '?api=rosters', { credentials: 'omit', cache: 'no-store' }), new Promise(function (_, no) { setTimeout(function () { no(new Error('slow')); }, 20000); })]).then(function (r) { return r.json(); })
-    .then(function (j) { if (!j || !j.ok || !j.rosters) throw new Error('x'); if (PICK.k < 0) { ROSTERS = j.rosters; if (st.view === 'start') render(); } })
+  Promise.race([fetch(APPS_URL + '?api=rosters&u=' + UNIT, { credentials: 'omit', cache: 'no-store' }), new Promise(function (_, no) { setTimeout(function () { no(new Error('slow')); }, 20000); })]).then(function (r) { return r.json(); })
+    .then(function (j) { if (!j || !j.ok || !j.rosters) throw new Error('x'); if (PICK.k >= 0) return;
+      if (TESTMODE) { if (j.test && j.test.length) ROSTERS = { TEST: j.test }; }
+      else { Object.keys(j.rosters).forEach(function (c) { j.rosters[c] = j.rosters[c].filter(function (n) { return !(n[0] === 'Guest' && n[1] === 'Guest'); }); }); ROSTERS = j.rosters; }
+      if (st.view === 'start') render(); })
     .catch(function () { if (!ROSTERS) { ROSTER_ERR = 'The class list could not load.'; render(); } });
 }
 
@@ -578,6 +586,7 @@ document.addEventListener('touchmove', function (e) { if (e.touches && e.touches
 function fresh() { return { view: 'start', first: '', last: '', cls: '', stage: 0, sec: 0, i: 0, ans: {}, plays: {}, rec: {}, gateFrom: -1, vDone: false, heard: false, noSound: false, startedAt: 0, enDoneAt: 0, away: [], skip: {}, fix: '', seen: {}, claimed: false, fsSkip: false, block: false, sending: false, sent: false, sendError: '', menu: false }; }
 var st = fresh();
 try { var sv = JSON.parse(localStorage.getItem(KEY) || 'null'); if (sv && sv.view && !(sv.sent && sv.view === 'end')) st = Object.assign(fresh(), sv, { sending: false, menu: false, block: false }); } catch (e) {}
+if (!TESTMODE && st.first === 'Guest' && st.last === 'Guest') { st = fresh(); try { localStorage.removeItem(KEY); } catch (e) {} } /* an unfinished Guest try must not open on the exam day */
 function save() { if (typeof cloudSave === 'function' && SYNC && inExam()) cloudSave(false); try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { try { var c = Object.assign({}, st, { rec: {} }); localStorage.setItem(KEY, JSON.stringify(c)); } catch (e2) {} } }
 function set(p) { Object.assign(st, p); save(); render(); }
 function secs() { return st.stage === 1 ? DE_SECTIONS : SECTIONS; }
@@ -1139,6 +1148,7 @@ function vStart() {
   var hero = '<section class="hero hlogo"><img src="' + LOGO + '" alt="PEV Okulları logosu"><div><div class="k">PEV SCHOOLS · GRADE 2</div><h1>Foreign Languages Exam</h1><p>English · Deutsch</p></div></section>';
   var info = '<div class="info"><div><i>🎧</i>Listen again and again</div><div><i>👆</i>Tap one answer</div><div><i>⏱</i>One lesson: ' + LESSON_MIN + ' min</div><div><i>🎤</i>Record your voice</div></div>';
   var cls = '<p class="step">1. Choose your class</p><div class="clsbtns" role="group" aria-label="Class">' + CLASSES.map(function (c) { return '<button data-act="pickCls" data-c="' + c + '" aria-pressed="' + (PICK.cls === c) + '">' + c + '</button>'; }).join('') + '</div>';
+  if (TESTMODE) cls = '<div class="testbar" role="note"><b>🧪 Practice</b><span>This is not the real exam. Use a different name on every tablet.</span></div>';
   var names = '', go = '';
   if (PICK.cls && PICK.manual) {
     names = '<p class="step">2. Write your name</p><form class="form" id="startForm" autocomplete="off"><div class="two"><label>Name<input id="fn" type="text" maxlength="40" autocapitalize="words" placeholder="Name"></label>' +
@@ -1149,8 +1159,8 @@ function vStart() {
     if (!ROSTERS && !ROSTER_ERR) names = '<p class="step">2. Loading the class list…</p>';
     else if (!list || !list.length) names = '<p class="err">' + esc(ROSTER_ERR || 'This class list is empty.') + '</p><div class="tools"><button class="ghost" data-act="reloadList">Try again</button><button class="ghost" data-act="manual">Write my name</button></div>';
     else {
-      names = '<p class="step">2. Tap your name</p><div class="names" role="group" aria-label="Students">' + list.map(function (n, k) { return '<button data-act="pickName" data-k="' + k + '" aria-pressed="' + (PICK.k === k) + '">' + esc(n[0] + ' ' + n[1]) + '</button>'; }).join('') + '</div>' +
-        '<button class="tiny" data-act="manual">My name is not on the list</button>';
+      names = '<p class="step">' + (TESTMODE ? 'Tap a name' : '2. Tap your name') + '</p><div class="names" role="group" aria-label="Students">' + list.map(function (n, k) { return '<button data-act="pickName" data-k="' + k + '" aria-pressed="' + (PICK.k === k) + '">' + esc(n[0] + ' ' + n[1]) + '</button>'; }).join('') + '</div>' +
+        (TESTMODE ? '' : '<button class="tiny" data-act="manual">My name is not on the list</button>');
       if (PICK.k >= 0) { var me = list[PICK.k]; go = '<button class="go wide" data-act="startPicked">Start as ' + esc(me[0] + ' ' + me[1]) + ' ' + I_ARR + '</button>'; }
     }
   }
@@ -1158,7 +1168,7 @@ function vStart() {
 }
 var RESUME = null;
 function lookFor(first, last, cls) {
-  PICK = { cls: '', k: -1, manual: false };
+  PICK = { cls: CLS0, k: -1, manual: false };
   st = Object.assign(fresh(), { first: first, last: last, cls: cls, view: 'checking' }); RESUME = null; render();
   var url = APPS_URL + '?api=resume&u=' + UNIT + '&cls=' + encodeURIComponent(cls) + '&first=' + encodeURIComponent(first) + '&last=' + encodeURIComponent(last);
   var ctrl = window.AbortController ? new AbortController() : null, t = setTimeout(function () { if (ctrl) ctrl.abort(); }, 9000);
@@ -1191,7 +1201,7 @@ function vResume() {
 }
 function begin(first, last, cls) {
   set({ first: first, last: last, cls: cls, view: 'sound', heard: false, noSound: false, vDone: false, stage: 0, sec: 0, i: 0, startedAt: 0 });
-  PICK = { cls: '', k: -1, manual: false };
+  PICK = { cls: CLS0, k: -1, manual: false };
   window.scrollTo(0, 0);
 }
 function sceneHTML(it) {
@@ -1410,7 +1420,7 @@ var acts = {
   },
   manual: function () { PICK.manual = true; PICK.k = -1; render(); },
   listMode: function () { PICK.manual = false; render(); },
-  reloadList: function () { ROSTERS = FALLBACK_ROSTERS; loadRosters(); render(); },
+  reloadList: function () { ROSTERS = baseRosters(); loadRosters(); render(); },
   menu: function () { stopRec(); set({ menu: true }); }, closeMenu: function () { set({ menu: false }); },
   jump: function (el) { var s = +el.dataset.s, i = +el.dataset.i, k = sid(st.stage, s); if (st.seen && st.seen[k] && !answered(st.stage, s, i)) st.fix = k; goto(s, i); },
   dchip: function (el) { var k = +el.dataset.w; DSEL = DSEL === k ? -1 : k; render(); },
@@ -1460,7 +1470,7 @@ var acts = {
   retry: function () { send(); },
   restart: function () {
     if (!st.sent && st.view !== 'start' && !window.confirm('Start over? This student’s answers will be deleted.')) return;
-    leaveItem(); st = fresh(); PICK = { cls: '', k: -1, manual: false }; try { localStorage.removeItem(KEY); } catch (e) {} render(); window.scrollTo(0, 0);
+    leaveItem(); st = fresh(); PICK = { cls: CLS0, k: -1, manual: false }; try { localStorage.removeItem(KEY); } catch (e) {} render(); window.scrollTo(0, 0);
   }
 };
 var HOLD = 0;
