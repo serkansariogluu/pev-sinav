@@ -624,7 +624,7 @@ function saveMark(k, then) {
   }, function (err) { S.saving = ''; toast('Kaydedilemedi: ' + String(err && err.message || err).slice(0, 90)); });
 }
 /* ---------- report card (Language Report Card · 1st Term) — one page, English, German lines in German (English) ---------- */
-var CARD_NOTE = "Congratulations on finishing your first term! You listened, read, wrote and spoke in two languages, and you learned something new every week. We are proud of your effort. Keep trying, keep asking and never be afraid of making mistakes, because that is how we learn. Have a wonderful holiday!";
+var CARD_NOTE = "Every step you take brings you closer to success. Keep exploring, stay curious, believe in yourself and never be afraid to make mistakes. Enjoy your language learning journey!";
 /* school number: comes from the sheet with the panel data (never stored in the page) */
 function nameKey(x) { return String(x || '').toLocaleLowerCase('tr-TR').replace(/\s+/g, ' ').trim(); }
 function studentNo(cls, name) { var n = DATA && DATA.nos && DATA.nos[cls]; return n && n[nameKey(name)] ? String(n[nameKey(name)]) : ''; }
@@ -695,7 +695,7 @@ function reportPage(r) {
   };
   var legend = LV.map(function (l) { return '<span>' + starsHTML(l) + ' ' + l.en + '</span>'; }).join('');
   return '<div class="rp" lang="en"><img class="wm" src="' + LOGO + '" alt="">' +
-    '<div class="hd ' + HEAD_STYLE + '"><div class="lg"><img src="' + LOGO2 + '" alt="Özel PEV Okulları"></div><div class="ht"><h1>Foreign Languages Report Card</h1><div class="sb"><span>Özel PEV Okulları</span><span>2<sup>nd</sup> Grade</span><span>2026-2027 Academic Year</span><span>1<sup>st</sup> Term</span></div></div></div>' +
+    '<div class="hd ' + HEAD_STYLE + '"><div class="lg"><img src="' + LOGO2 + '" alt="Özel PEV Okulları"></div><div class="ht"><div class="yr">2026-2027 Academic Year 1st Term</div><h1>Foreign Languages Report Card</h1><div class="sb">Özel PEV Okulları · 2nd Grade</div></div></div>' +
     '<div class="band"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>' +
     '<div class="body">' +
     '<div class="info"><div class="bx st"><span>Student</span><b>' + esc(String(r.name).toLocaleUpperCase('tr')) + '</b></div><div class="bx"><span>Student Number</span><b>' + esc(studentNo(r.cls || m.cls, r.name) || '—') + '</b></div><div class="bx"><span>Class</span><b>' + esc(classSlash(m.cls || r.cls)) + '</b></div></div>' +
@@ -706,7 +706,7 @@ function reportPage(r) {
     '<tr class="sec en"><td colspan="2"><div class="sh"><span>English' + (spDone ? '' : ' <small>· Speaking to be added</small>') + '</span></div></td></tr>' + en.map(row).join('') +
     '<tr class="sec de"><td colspan="2"><div class="sh"><span>Deutsch</span></div></td></tr>' + de.map(row).join('') +
     '</tbody></table>' +
-    '<div class="recs"><div class="rh">Teacher\u2019s Note</div><p>' + esc(CARD_NOTE) + '</p></div>' +
+    '<div class="recs"><div class="rh">Teacher\u2019s Comment</div><p>' + esc(CARD_NOTE) + '</p></div>' +
     '<div class="sign"><div><div class="ln"></div><b>' + esc(CARD_PRINCIPAL[0]) + '</b><span>' + esc(CARD_PRINCIPAL[1]) + '</span></div></div>' +
     '</div><div class="ft"><span>Özel PEV Okulları · Foreign Languages Department</span></div></div>';
 }
@@ -716,7 +716,7 @@ var REPORT_CSS = '.rp{position:relative;width:794px;height:1123px;background:#FD
   '.rp .lg{display:flex;align-items:center;justify-content:center}.rp .lg img{height:80px;display:block}.rp .hd.light{background:#FFFFFF;color:#1E2B4A}.rp .hd.light .sb{color:#4A5570}' +
   '.rp .kk{font-size:11.5px;font-weight:700;letter-spacing:.2em;color:#E6B54A}' +
   '.rp h1{margin:3px 0 3px;font-family:"Source Serif 4",Georgia,serif;font-weight:600;font-size:30px;letter-spacing:-.005em;line-height:1.1}' +
-  '.rp .sb{font-size:14px;color:#D3DAE9;display:flex;gap:11px;white-space:nowrap}.rp .sb sup{font-size:.62em;line-height:0;position:relative;top:-.45em;vertical-align:baseline;margin-left:.5px}' +
+  '.rp .yr{font-size:13.5px;font-weight:700;letter-spacing:.09em;line-height:1.2;color:#E0B252;white-space:nowrap}.rp .sb{font-size:14.5px;line-height:1.25;color:#BAC4DA;white-space:nowrap}' +
   '.rp .band{display:flex;height:7px}.rp .band i{flex:1}.rp .band i:nth-child(1){background:#C8551E}.rp .band i:nth-child(2){background:#2E8B57}.rp .band i:nth-child(3){background:#6A4BC4}.rp .band i:nth-child(4){background:#2A6FC9}.rp .band i:nth-child(5){background:#C2366B}.rp .band i:nth-child(6){background:#16867F}.rp .band i:nth-child(7){background:#C9A227}' +
   '.rp .body{position:relative;flex:1;display:flex;flex-direction:column;padding:16px 34px 10px}' +
   '.rp .info{display:grid;grid-template-columns:2.2fr 1fr 1.3fr;gap:10px}.rp .bx{background:#F1ECE1;border-radius:12px;padding:8px 14px}.rp .bx span{display:block;font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#6B6F7B}.rp .bx b{font-size:17px;font-weight:700;letter-spacing:.01em}' +
@@ -731,12 +731,12 @@ var REPORT_CSS = '.rp{position:relative;width:794px;height:1123px;background:#FD
   '.rp .cards tr.sec td{border-bottom:0;padding:6px 10px;font-family:"Source Serif 4",Georgia,serif;font-weight:600;font-size:17px;background:#EEF1F8;border-left:4px solid #1E2B4A}.rp .cards tr.sec td.lvl{border-left:0}.rp .cards tr.sec.de td{background:#FFF5DA;border-left-color:#C9A227}.rp .cards tr.sec.de td.lvl{border-left:0}.rp .cards tr.sec small{font-family:"Source Sans 3",sans-serif;font-weight:600;font-size:11.5px;color:#6B6F7B}' +
   '.rp .recs{margin-top:12px;border:1.5px solid #E6B54A;background:#FFFBF0;border-radius:14px;padding:9px 16px 10px}.rp .rh{font-size:10.5px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#6B6F7B}' +
   '.rp .recs p{margin:5px 0 1px;font-size:14px;line-height:1.5;color:#1E2B4A}.rp .recs ul{list-style:none;margin:4px 0 0;padding:0}.rp .recs li{position:relative;padding-left:20px;font-size:13.2px;line-height:1.4;margin:2px 0}.rp .recs li i{position:absolute;left:0;top:0;font-style:normal;color:#E2A81A}' +
-  '.rp .sign{margin-top:auto;display:flex;justify-content:flex-end;padding-top:10px}.rp .sign>div{text-align:center;width:260px}.rp .sign .ln{border-top:1.2px solid #1E2B4A;margin-bottom:5px}.rp .sign b{display:block;font-size:14px;font-weight:700}.rp .sign span{font-size:12.5px;color:#55607A}' +
+  '.rp .sign{margin-top:auto;display:flex;justify-content:flex-end;padding-top:54px}.rp .sign>div{text-align:center;width:260px}.rp .sign .ln{border-top:1.2px solid #1E2B4A;margin-bottom:5px}.rp .sign b{display:block;font-size:14px;font-weight:700}.rp .sign span{font-size:12.5px;color:#55607A}' +
   '.rp .ft{position:relative;display:flex;justify-content:space-between;border-top:1px solid #E3DCCD;padding:7px 34px 9px;font-size:10.5px;color:#7A808C}' +
   '.rp.tight .cards td{padding:3px 10px;font-size:12.6px;line-height:1.26}.rp.tight .recs p{font-size:13.2px;line-height:1.42}.rp.tight .recs li{font-size:12.4px;line-height:1.3}.rp.tight .hd{padding-top:14px;padding-bottom:13px}.rp.tight .body{padding-top:12px}' +
   '.rp.tight2 .cards td{padding:2px 10px;font-size:12px}.rp.tight2 .cards tr.sec td{padding:4px 10px;font-size:15.5px}.rp.tight2 .recs{margin-top:8px;padding-top:6px;padding-bottom:7px}.rp.tight2 .lg img{height:72px}' +
   '.rp.tight3 .cards td{font-size:11.4px;line-height:1.2}.rp.tight3 .recs p{font-size:12.6px}.rp.tight3 .recs li{font-size:11.6px}.rp.tight3 .ov{margin-top:7px}.rp.tight3 .lgd{margin-top:6px}' +
-  '.rp.tight4 .hd{padding:10px 34px 9px}.rp.tight4 .lg img{height:62px}.rp.tight4 h1{font-size:26px}.rp.tight4 .body{padding-top:9px}.rp.tight4 .bx{padding:6px 14px}.rp.tight4 .ob{padding:6px 12px}.rp.tight4 .ov{margin-top:6px}.rp.tight4 .cards td{padding:1.4px 10px;font-size:12px;line-height:1.2}.rp.tight4 .cards tr.sec td{padding:3px 10px;font-size:14.5px}.rp.tight4 .recs{margin-top:6px}.rp.tight4 .recs li{font-size:11.2px;line-height:1.25;margin:1px 0}.rp.tight4 .sign{padding-top:4px}.rp.tight4 .ft{padding:5px 34px 6px}';
+  '.rp.tight4 .hd{padding:10px 34px 9px}.rp.tight4 .lg img{height:62px}.rp.tight4 h1{font-size:26px}.rp.tight4 .body{padding-top:9px}.rp.tight4 .bx{padding:6px 14px}.rp.tight4 .ob{padding:6px 12px}.rp.tight4 .ov{margin-top:6px}.rp.tight4 .cards td{padding:1.4px 10px;font-size:12px;line-height:1.2}.rp.tight4 .cards tr.sec td{padding:3px 10px;font-size:14.5px}.rp.tight4 .recs{margin-top:6px}.rp.tight4 .recs li{font-size:11.2px;line-height:1.25;margin:1px 0}.rp.tight4 .sign{padding-top:54px}.rp.tight4 .ft{padding:5px 34px 6px}';
 function makePDF(list, filename) {
   if (S.rep || !list.length) return;
   S.rep = 'Karneler hazırlanıyor… (' + list.length + ')'; render();
