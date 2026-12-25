@@ -181,6 +181,9 @@ button{touch-action:manipulation}
 .s13 .tt{display:flex;flex-direction:column;align-items:center;gap:1cqw;font-family:var(--emoji);font-size:9cqw;line-height:1}.s13 .tt b{font-family:var(--display);font-size:2.6cqw;background:#fff;border:.45cqw solid var(--line);border-radius:99px;padding:.8cqw 2.4cqw;color:var(--muted);transition:all .3s}.s13 .tt.al b{background:var(--red);border-color:var(--red-d);color:#fff;transform:scale(1.1)}
 .s13 .st{opacity:0;transition:opacity .4s;background:#E3F1E8;color:var(--ok);border-radius:99px;padding:1.2cqw 3.6cqw;font-family:var(--display);font-weight:700;font-size:3.2cqw}.s13 .st.show{opacity:1}
 
+/* same tablet, unfinished exam: is it the same student? */
+.whois{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}.whois .nm{background:var(--gold);color:var(--navy);border-radius:20px;padding:12px 30px;font-family:var(--display);font-weight:700;font-size:clamp(28px,5vw,40px);line-height:1.15}.whois .nm small{display:block;font-size:20px;font-weight:600}
+.whois .bt{display:flex;flex-wrap:wrap;gap:14px;justify-content:center}.whois .bt .ghost{min-height:62px;font-size:20px;padding:0 24px}.whois .bt .go{background:var(--ok);box-shadow:0 5px 0 #1D5A37}
 /* practice link */
 .testbar{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;background:#FFF1CC;border:3px solid var(--gold);border-radius:16px;padding:10px 16px;font-size:17px}.testbar b{font-family:var(--display);font-size:19px}
 /* microphone check */
@@ -528,8 +531,9 @@ function exitFS() { try { if (document.fullscreenElement && document.exitFullscr
 var HANDSVG = '<svg class="h" viewBox="0 0 32 40" aria-hidden="true"><path d="M11 3c1.7 0 3 1.3 3 3v11l1-.2V13c0-1.6 1.3-2.8 2.9-2.8 1.5 0 2.7 1.2 2.7 2.7v4.4l.9-.1v-2.6c0-1.5 1.2-2.7 2.7-2.7s2.8 1.2 2.8 2.7v4.5l.5-.1c1.6 0 2.5 1.2 2.5 2.7V28c0 5.5-4.4 9.8-9.8 9.8h-3.2c-3 0-5.8-1.4-7.6-3.8L4 25.2c-1-1.4-.7-3.4.7-4.4 1.3-.9 3-.7 4 .5L8 19.6V6c0-1.7 1.3-3 3-3z" fill="#fff" stroke="#1E2B4A" stroke-width="2.2" stroke-linejoin="round"/></svg>';
 function fsAnim() { return '<div class="fsa" role="img" aria-label="A hand taps the button and the page fills the whole tablet"><div class="scr"><div class="url"><i></i><i></i><i></i><b></b></div><div class="pg"><u></u><s>⛶ Full screen</s><u></u><em>👍</em></div></div>' + HANDSVG + '</div>'; }
 function stayAnim() { return '<div class="sta" role="img" aria-label="Stay on the exam page. If you open another app, your teacher sees it."><div class="scr"><div class="a"><b>Exam</b><u></u><u></u><em>✓ Stay here</em></div><div class="b"><span>🎮</span></div></div><div class="t">🧑‍🏫</div></div>'; }
-function examOn() { return !!st.first && !st.sent && ['gate', 'test', 'confirm', 'end'].indexOf(st.view) >= 0; }
-function waitOn() { return st.view === 'waiting' || st.view === 'ready'; }
+var ASK = false, NOTME = '';
+function examOn() { return !ASK && !!st.first && !st.sent && ['gate', 'test', 'confirm', 'end'].indexOf(st.view) >= 0; }
+function waitOn() { return !ASK && (st.view === 'waiting' || st.view === 'ready'); }
 /* leaving events: [time, 'o' left the page | 'f' left full screen, seconds away (null = still away)] */
 function awayPost(out, beacon) {
   var o = Object.assign(who(), { kind: 'away', out: out, ev: (st.away || []).slice(-40) });
@@ -585,7 +589,7 @@ document.addEventListener('touchmove', function (e) { if (e.touches && e.touches
 /* ---------- STATE ---------- */
 function fresh() { return { view: 'start', first: '', last: '', cls: '', stage: 0, sec: 0, i: 0, ans: {}, plays: {}, rec: {}, gateFrom: -1, vDone: false, heard: false, noSound: false, startedAt: 0, enDoneAt: 0, away: [], skip: {}, fix: '', seen: {}, claimed: false, fsSkip: false, block: false, sending: false, sent: false, sendError: '', menu: false }; }
 var st = fresh();
-try { var sv = JSON.parse(localStorage.getItem(KEY) || 'null'); if (sv && sv.view && !(sv.sent && sv.view === 'end')) st = Object.assign(fresh(), sv, { sending: false, menu: false, block: false }); } catch (e) {}
+try { var sv = JSON.parse(localStorage.getItem(KEY) || 'null'); if (sv && sv.view && !sv.sent && sv.view !== 'moved') st = Object.assign(fresh(), sv, { sending: false, menu: false, block: false }); } catch (e) {}
 if (!TESTMODE && st.first === 'Guest' && st.last === 'Guest') { st = fresh(); try { localStorage.removeItem(KEY); } catch (e) {} } /* an unfinished Guest try must not open on the exam day */
 function save() { if (typeof cloudSave === 'function' && SYNC && inExam()) cloudSave(false); try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { try { var c = Object.assign({}, st, { rec: {} }); localStorage.setItem(KEY, JSON.stringify(c)); } catch (e2) {} } }
 function set(p) { Object.assign(st, p); save(); render(); }
@@ -1166,6 +1170,25 @@ function vStart() {
   }
   return hero + '<main><div class="card"><h2 style="margin:0;font-family:var(--display)">Hello! Who are you?</h2>' + info + cls + names + '</div>' + (go ? '<div class="foot" style="position:sticky;bottom:0;background:linear-gradient(rgba(247,242,232,0),var(--paper) 30%)">' + go + '</div>' : '') + '</main>';
 }
+/* the page was opened again while an exam on this tablet is unfinished: a reload, or the next student with the QR code */
+function vWho() {
+  var b = NOTME === 'busy';
+  return preBar('HELLO') + '<main><div class="card"><div class="whois"><h2 style="margin:0;font-family:var(--display);font-size:34px">Is this you?</h2><div class="nm">' + esc(st.first + ' ' + st.last) + '<small>' + esc(st.cls) + '</small></div>' +
+    (b ? '<p style="margin:0;font-size:20px">One moment… We are saving the answers of ' + esc(st.first) + '.</p>' :
+      '<div class="bt"><button class="go" data-act="itsMe">✓ Yes, this is me</button><button class="ghost" data-act="notMe">✗ No, I am another student</button></div>') +
+    (NOTME === 'fail' ? '<div class="warnbox" role="alert"><b>The answers of ' + esc(st.first) + ' are not saved yet. 🙋</b><span style="font-size:18px">Raise your hand. Check the internet, then tap “No” again.</span><button class="hold" data-hold="dropOld">Teacher: hold here for 3 seconds to go on without saving.</button></div>' : '') + '</div></div></main>';
+}
+/* sends everything of the earlier student to the server before the tablet is given to the next one */
+function saveOld() {
+  if (['gate', 'test', 'confirm', 'end'].indexOf(st.view) < 0) return Promise.resolve();
+  var SP = speakSec(), p = claimed0();
+  Object.keys(st.rec || {}).forEach(function (q) { var r = st.rec[q]; if (!r || !r.b64 || r.id) return;
+    p = p.then(function (go) { if (!go) return go; return postJSON(Object.assign(who(), { kind: 'rec', q: +q, mime: r.mime, b64: r.b64, sec: r.sec, question: SP && SP.items[q] ? SP.items[q].q : '' }), 45000).then(function (j) { r.id = j.id; save(); return true; }); }); });
+  return p.then(function (go) { if (!go) return; var sn = snapshot(); return postJSON(Object.assign(who(), { kind: 'progress', progress: sn.progress, state: sn.state }), 20000); });
+}
+/* false = the student already continues on another tablet (nothing to save here) */
+function claimed0() { var sn = snapshot(); return postJSON(Object.assign(who(), { kind: 'progress', progress: sn.progress, state: sn.state }), 20000).then(function (j) { return !(j && j.moved); }); }
+function giveTablet() { clearTimeout(SYNC.timer); ASK = false; NOTME = ''; st = fresh(); RESUME = null; PICK = { cls: CLS0, k: -1, manual: false }; try { localStorage.removeItem(KEY); } catch (e) {} render(); window.scrollTo(0, 0); }
 var RESUME = null;
 function lookFor(first, last, cls) {
   PICK = { cls: CLS0, k: -1, manual: false };
@@ -1359,7 +1382,7 @@ function vConfirm() {
     '<div class="foot"><button class="ghost" data-act="backToTest">' + I_BACK + L('goBackBtn') + '</button><button class="go" data-act="finishStage">' + L('finish') + ' ' + I_ARR + '</button></div></main>';
 }
 function sendLine() {
-  if (st.sent) return '<p class="status">✓ Sent</p><button class="tiny" data-act="restart">Next student</button>';
+  if (st.sent) return '<p class="status">✓ Sent</p><button class="ghost" data-act="restart">Next student →</button>';
   if (st.sendError) return '<p class="err">' + esc(st.sendError) + '</p><p class="status">It will send by itself when the internet is back.</p><button class="go" data-act="retry">Try again ' + I_ARR + '</button>';
   if (st.sending) return '<p class="status">Sending… please wait.</p>';
   return '';
@@ -1377,7 +1400,8 @@ function vDeEnd() {
 }
 function render() {
   var el = document.getElementById('app'), html;
-  if (st.view === 'start') html = vStart();
+  if (ASK) html = vWho();
+  else if (st.view === 'start') html = vStart();
   else if (st.view === 'test') html = vTest();
   else if (st.view === 'gate') html = vGate();
   else if (st.view === 'sound') html = vSound();
@@ -1407,6 +1431,12 @@ function render() {
   }
 }
 var acts = {
+  itsMe: function () {
+    ASK = false; NOTME = ''; if (st.view === 'waiting' || st.view === 'ready') { st.view = 'waiting'; waitStart(); }
+    if (examOn() && fsNeed() && !isFS()) goFS().then(function (ok) { if (ok) awayEnd(); guardCheck(ok ? undefined : 'back'); }); else if (examOn()) awayEnd();
+    render(); if (inExam()) { flushRecs(); cloudSave(true); }
+  },
+  notMe: function () { NOTME = 'busy'; render(); saveOld().then(giveTablet, function () { NOTME = 'fail'; render(); }); },
   pickCls: function (el) { PICK = { cls: el.dataset.c, k: -1, manual: false }; render(); },
   pickName: function (el) { PICK.k = +el.dataset.k; render(); },
   startPicked: function () { var n = ROSTERS && ROSTERS[PICK.cls] && ROSTERS[PICK.cls][PICK.k]; if (n) lookFor(n[0], n[1], PICK.cls); },
@@ -1476,7 +1506,8 @@ var acts = {
 var HOLD = 0;
 document.addEventListener('pointerdown', function (e) {
   var h = e.target.closest && e.target.closest('[data-hold]'); if (!h) return; h.classList.add('on'); clearTimeout(HOLD);
-  HOLD = setTimeout(function () { if (h.dataset.hold === 'skipRec') { var sk = Object.assign({}, st.skip); blanksIn(st.sec).forEach(function (i) { sk[i] = 1; }); set({ skip: sk, block: false }); next(); } }, 3000);
+  HOLD = setTimeout(function () { if (h.dataset.hold === 'dropOld') { giveTablet(); return; }
+    if (h.dataset.hold === 'skipRec') { var sk = Object.assign({}, st.skip); blanksIn(st.sec).forEach(function (i) { sk[i] = 1; }); set({ skip: sk, block: false }); next(); } }, 3000);
 });
 ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (n) { document.addEventListener(n, function () { clearTimeout(HOLD); var h = document.querySelector('.hold.on'); if (h) h.classList.remove('on'); }, true); });
 document.addEventListener('contextmenu', function (e) { if (e.target.closest && e.target.closest('.hold')) e.preventDefault(); });
@@ -1487,16 +1518,13 @@ document.addEventListener('click', function (e) {
   actx(); /* unlock sound on the first tap */
   var f = acts[el.dataset.act]; if (f) f(el);
 });
-window.addEventListener('beforeunload', function (e) { if (st.view === 'test' || st.view === 'gate' || st.view === 'sound' || st.view === 'mic' || st.view === 'full' || st.view === 'video' || st.view === 'ready' || st.view === 'waiting' || st.view === 'confirm' || (st.view !== 'start' && st.view !== 'moved' && !st.sent)) { e.preventDefault(); e.returnValue = ''; } });
+window.addEventListener('beforeunload', function (e) { if (ASK) return; if (st.view === 'test' || st.view === 'gate' || st.view === 'sound' || st.view === 'mic' || st.view === 'full' || st.view === 'video' || st.view === 'ready' || st.view === 'waiting' || st.view === 'confirm' || (st.view !== 'start' && st.view !== 'moved' && !st.sent)) { e.preventDefault(); e.returnValue = ''; } });
 if (st.sending) st.sending = false;
 if (st.view === 'checking' || st.view === 'resume') st = fresh();
-if (inExam()) { setTimeout(function () { flushRecs(); cloudSave(true); }, 1500); }
-if (st.view === 'waiting') setTimeout(waitStart, 300);
-if (st.view === 'ready') st.view = 'waiting', setTimeout(waitStart, 300);
+ASK = !!st.first && !st.sent && st.view !== 'start' && st.view !== 'deEnd' && !(st.view === 'end' && !DE_SECTIONS.length);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) { try { navigator.serviceWorker.register('sw.js').catch(function () {}); } catch (e) {} }
 loadRosters();
 render();
-if (examOn()) { awayEnd(); guardCheck(isFS() || !fsNeed() ? undefined : 'back'); }
 if ((st.view === 'end' && !DE_SECTIONS.length) || st.view === 'deEnd') { if (!st.sent) send(); }
 </script>
 </body>
